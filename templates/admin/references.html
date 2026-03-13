@@ -22,7 +22,7 @@
             </div>
             <div>
                 <h3 class="font-bold text-white">{{ ref.name }}</h3>
-                <p class="text-xs text-gray-400">Reference Contact</p>
+                <p class="text-xs text-gray-400">{{ ref.job_role if ref.job_role else 'Reference Contact' }}</p>
             </div>
         </div>
         <div class="space-y-2 text-sm">

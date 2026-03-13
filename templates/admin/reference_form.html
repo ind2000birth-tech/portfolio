@@ -26,6 +26,11 @@
                 <input type="text" name="phone" required value="{{ ref.phone if ref else '' }}"
                     placeholder="+1 234 567 8900" class="form-input">
             </div>
+            <div class="form-group">
+                <label class="form-label">Job Role</label>
+                <input type="text" name="job_role" value="{{ ref.job_role if ref else '' }}"
+                    placeholder="Project Manager" class="form-input">
+            </div>
             <div class="flex gap-3">
                 <button type="submit"
                     class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold hover:shadow-lg hover:scale-[1.02] transition-all">

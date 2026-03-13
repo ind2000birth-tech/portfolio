@@ -54,6 +54,7 @@ class ReferenceContact(db.Model):
     name = db.Column(db.String(200), nullable=False)
     email = db.Column(db.String(200), nullable=False)
     phone = db.Column(db.String(50), nullable=False)
+    job_role = db.Column(db.String(200), nullable=True)
 
 
 @login_manager.user_loader

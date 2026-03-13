@@ -10,7 +10,7 @@
     </a>
 
     <div class="glass-card rounded-2xl p-8 mt-4">
-        <form method="POST" class="space-y-5">
+        <form method="POST" enctype="multipart/form-data" class="space-y-5">
             <div class="form-group">
                 <label class="form-label">Project Title</label>
                 <input type="text" name="title" required value="{{ proj.title if proj else '' }}"
@@ -36,9 +36,17 @@
                 <input type="url" name="image" value="{{ proj.image if proj else '' }}"
                     placeholder="https://example.com/image.png" class="form-input" id="image-url-input">
             </div>
+            <div class="form-group">
+                <label class="form-label">Or Upload Image <span class="text-gray-500">(JPG, PNG)</span></label>
+                <input type="file" name="image_file" accept=".jpg,.jpeg,.png,.gif" class="form-input"
+                    id="image-file-input">
+            </div>
             <!-- Image preview -->
-            <div id="image-preview-wrap" class="hidden rounded-xl overflow-hidden h-40">
-                <img id="image-preview" src="" alt="Preview" class="w-full h-full object-cover">
+            <div id="image-preview-wrap"
+                class="{% if not proj or not proj.image %}hidden{% endif %} rounded-xl overflow-hidden h-40">
+                <img id="image-preview"
+                    src="{% if proj and proj.image %}{{ url_for('static', filename=proj.image) if not proj.image.startswith('http') else proj.image }}{% endif %}"
+                    alt="Preview" class="w-full h-full object-cover">
             </div>
 
             <div class="flex gap-3">
@@ -57,22 +65,38 @@
 
 <script>
     const imgInput = document.getElementById('image-url-input');
+    const fileInput = document.getElementById('image-file-input');
     const preview = document.getElementById('image-preview');
     const previewWrap = document.getElementById('image-preview-wrap');
 
-    function updatePreview() {
+    function updateUrlPreview() {
         const url = imgInput.value.trim();
         if (url) {
             preview.src = url;
             previewWrap.classList.remove('hidden');
-        } else {
+        } else if (!fileInput.files || !fileInput.files[0]) {
             previewWrap.classList.add('hidden');
         }
     }
 
-    imgInput.addEventListener('input', updatePreview);
+    function updateFilePreview() {
+        const file = fileInput.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                previewWrap.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        } else {
+            updateUrlPreview();
+        }
+    }
+
+    imgInput.addEventListener('input', updateUrlPreview);
+    fileInput.addEventListener('change', updateFilePreview);
 
     // Show on load if editing
-    if (imgInput.value) updatePreview();
+    if (imgInput.value && !fileInput.files[0]) updateUrlPreview();
 </script>
 {% endblock %}

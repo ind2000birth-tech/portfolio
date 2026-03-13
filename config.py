@@ -35,6 +35,11 @@ class Config:
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD', '')
     ADMIN_EMAIL = 'ind2000birth@gmail.com'
     
+    # Project Image Upload
+    UPLOAD_FOLDER = os.path.join('static', 'uploads', 'projects')
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+    MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5MB
+    
     # Admin credentials
     ADMIN_USERNAME = 'admin'
     ADMIN_PASSWORD = 'admin123'

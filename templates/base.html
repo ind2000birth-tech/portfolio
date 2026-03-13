@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,23 +10,24 @@
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: { sans: ['Inter','sans-serif'] },
-            colors: {
-              brand: { DEFAULT: '#7c3aed', light: '#a78bfa', dark: '#5b21b6' },
-              accent: '#06b6d4',
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { DEFAULT: '#7c3aed', light: '#a78bfa', dark: '#5b21b6' },
+                        accent: '#06b6d4',
+                    }
+                }
             }
-          }
         }
-      }
     </script>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
 
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
@@ -35,6 +37,7 @@
 
     {% block head %}{% endblock %}
 </head>
+
 <body class="bg-gray-950 text-gray-100 font-sans antialiased">
 
     <!-- Page Loader -->
@@ -45,41 +48,48 @@
     <!-- Three.js Canvas Background -->
     <canvas id="bg-canvas" class="fixed inset-0 z-0 w-full h-full pointer-events-none"></canvas>
 
+    <!-- Interactive Effects Canvas (Butterflies/Flowers) -->
+    <canvas id="interactive-canvas" class="fixed inset-0 z-[60] w-full h-full pointer-events-none"></canvas>
+
     <!-- Navbar -->
     <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <!-- Logo -->
                 <a href="{{ url_for('home') }}" class="flex items-center space-x-2 group">
-                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center text-xs font-bold group-hover:scale-110 transition-transform">
-                        DP
+                    <div
+                        class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center text-xs font-bold group-hover:scale-110 transition-transform">
+                        KK
                     </div>
-                    <span class="font-bold text-lg bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
-                        KKSPortfolio
+                    <span
+                        class="font-bold text-lg bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                        Kathish
                     </span>
                 </a>
 
                 <!-- Desktop nav links -->
                 <div class="hidden md:flex items-center space-x-1">
                     {% set nav_links = [
-                        ('home', 'Home'),
-                        ('about', 'About'),
-                        ('experience', 'Experience'),
-                        ('projects', 'Projects'),
-                        ('contact', 'Contact'),
+                    ('home', 'Home'),
+                    ('about', 'About'),
+                    ('experience', 'Experience'),
+                    ('projects', 'Projects'),
+                    ('contact', 'Contact'),
                     ] %}
                     {% for endpoint, label in nav_links %}
                     <a href="{{ url_for(endpoint) }}"
-                       class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-all duration-200 {% if request.endpoint == endpoint %}active{% endif %}">
+                        class="nav-link px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-all duration-200 {% if request.endpoint == endpoint %}active{% endif %}">
                         {{ label }}
                     </a>
                     {% endfor %}
                 </div>
 
                 <!-- Mobile menu button -->
-                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors">
+                <button id="mobile-menu-btn"
+                    class="md:hidden p-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-colors">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        <path id="menu-icon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
                     </svg>
                 </button>
             </div>
@@ -90,7 +100,7 @@
             <div class="px-4 py-2 space-y-1">
                 {% for endpoint, label in nav_links %}
                 <a href="{{ url_for(endpoint) }}"
-                   class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-all">
+                    class="block px-3 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-white/10 transition-all">
                     {{ label }}
                 </a>
                 {% endfor %}
@@ -110,7 +120,8 @@
                     {% else %}border-cyan-500/50 text-cyan-300{% endif %}
                     border animate-slideIn">
             <span class="text-lg">
-                {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'warning' %}⚠️{% else %}ℹ️{% endif %}
+                {% if category == 'success' %}✅{% elif category == 'error' %}❌{% elif category == 'warning' %}⚠️{% else
+                %}ℹ️{% endif %}
             </span>
             <span>{{ message }}</span>
             <button onclick="this.parentElement.remove()" class="ml-auto hover:opacity-70">✕</button>
@@ -140,9 +151,11 @@
     </footer>
 
     <!-- Main JS -->
-    <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/animations.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/interactive_effects.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 
     {% block scripts %}{% endblock %}
 </body>
+
 </html>

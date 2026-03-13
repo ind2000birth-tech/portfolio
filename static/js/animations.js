@@ -99,26 +99,27 @@
     // ─── Animation Loop ────────────────────────
     let frameId;
     const clock = new THREE.Clock();
+    console.log('Space Background Initialized');
 
     function animate() {
         frameId = requestAnimationFrame(animate);
         const t = clock.getElapsedTime();
 
-        // Slow rotation
-        stars.rotation.x = t * 0.00015;
-        stars.rotation.y = t * 0.00025;
+        // Faster rotation for more dynamic feel
+        stars.rotation.x = t * 0.0002;
+        stars.rotation.y = t * 0.0003;
 
         // Parallax
         targetX += (mouseX - targetX) * 0.05;
         targetY += (mouseY - targetY) * 0.05;
-        camera.position.x += (targetX * 60 - camera.position.x) * 0.04;
-        camera.position.y += (-targetY * 40 - camera.position.y) * 0.04;
+        camera.position.x += (targetX * 80 - camera.position.x) * 0.04;
+        camera.position.y += (-targetY * 60 - camera.position.y) * 0.04;
         camera.lookAt(scene.position);
 
         // Twinkle
         const sArr = starGeo.attributes.size.array;
-        for (let i = 0; i < starCount; i += 20) {
-            sArr[i] = sizes[i] * (0.8 + 0.4 * Math.sin(t * 2 + i));
+        for (let i = 0; i < starCount; i += 10) { // Twinkle more stars
+            sArr[i] = sizes[i] * (0.7 + 0.6 * Math.sin(t * 3 + i));
         }
         starGeo.attributes.size.needsUpdate = true;
 

@@ -1,13 +1,18 @@
 import os
 import smtplib
 from email.mime.text import MIMEText
+from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from flask import (Flask, render_template, redirect, url_for,
                    request, flash, jsonify, session)
 from flask_login import login_user, logout_user, login_required, current_user
-from werkzeug.security import generate_password_hash
+from werkzeug.utils import secure_filename
 from config import Config
 from models import db, login_manager, User, Experience, Project, Contact, ReferenceContact
+
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in Config.ALLOWED_EXTENSIONS
 
 # ─────────────────────────────────────────────
 #  App factory
@@ -24,6 +29,14 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        # Temporary auto-migration for job_role column
+        try:
+            from sqlalchemy import text
+            db.session.execute(text("ALTER TABLE reference_contacts ADD COLUMN IF NOT EXISTS job_role VARCHAR(200);"))
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            print(f"Auto-migration failed: {e}")
         seed_admin(app)
 
     return app
@@ -125,7 +138,7 @@ def contact():
 def api_references():
     refs = ReferenceContact.query.all()
     return jsonify([
-        {'id': r.id, 'name': r.name, 'email': r.email, 'phone': r.phone}
+        {'id': r.id, 'name': r.name, 'email': r.email, 'phone': r.phone, 'job_role': r.job_role}
         for r in refs
     ])
 
@@ -249,12 +262,27 @@ def admin_projects():
 @login_required
 def admin_projects_add():
     if request.method == 'POST':
+        image_url = request.form.get('image', '').strip()
+        
+        # Handle file upload
+        file = request.files.get('image_file')
+        if file and file.filename != '' and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            # Create a unique filename to avoid collisions
+            name_parts = filename.rsplit('.', 1)
+            filename = f"{name_parts[0]}_{int(datetime.utcnow().timestamp())}.{name_parts[1]}"
+            
+            file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            file.save(file_path)
+            # Relative path for the DB
+            image_url = f"uploads/projects/{filename}"
+
         proj = Project(
             title       = request.form.get('title', '').strip(),
             description = request.form.get('description', '').strip(),
             github_link = request.form.get('github_link', '').strip(),
             live_link   = request.form.get('live_link', '').strip(),
-            image       = request.form.get('image', '').strip()
+            image       = image_url
         )
         db.session.add(proj)
         db.session.commit()
@@ -268,11 +296,24 @@ def admin_projects_add():
 def admin_projects_edit(proj_id):
     proj = Project.query.get_or_404(proj_id)
     if request.method == 'POST':
+        image_url = request.form.get('image', '').strip()
+        
+        # Handle file upload
+        file = request.files.get('image_file')
+        if file and file.filename != '' and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            name_parts = filename.rsplit('.', 1)
+            filename = f"{name_parts[0]}_{int(datetime.utcnow().timestamp())}.{name_parts[1]}"
+            
+            file_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+            file.save(file_path)
+            image_url = f"uploads/projects/{filename}"
+
         proj.title       = request.form.get('title', '').strip()
         proj.description = request.form.get('description', '').strip()
         proj.github_link = request.form.get('github_link', '').strip()
         proj.live_link   = request.form.get('live_link', '').strip()
-        proj.image       = request.form.get('image', '').strip()
+        proj.image       = image_url
         db.session.commit()
         flash('Project updated successfully!', 'success')
         return redirect(url_for('admin_projects'))
@@ -307,7 +348,8 @@ def admin_references_add():
         ref = ReferenceContact(
             name  = request.form.get('name', '').strip(),
             email = request.form.get('email', '').strip(),
-            phone = request.form.get('phone', '').strip()
+            phone = request.form.get('phone', '').strip(),
+            job_role = request.form.get('job_role', '').strip()
         )
         db.session.add(ref)
         db.session.commit()
@@ -324,6 +366,7 @@ def admin_references_edit(ref_id):
         ref.name  = request.form.get('name', '').strip()
         ref.email = request.form.get('email', '').strip()
         ref.phone = request.form.get('phone', '').strip()
+        ref.job_role = request.form.get('job_role', '').strip()
         db.session.commit()
         flash('Reference contact updated!', 'success')
         return redirect(url_for('admin_references'))
