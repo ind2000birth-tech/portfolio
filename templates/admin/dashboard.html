@@ -1,0 +1,69 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}Dashboard{% endblock %}
+{% block admin_title_bar %}Dashboard{% endblock %}
+
+{% block admin_content %}
+<!-- Stats Grid -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    {% for icon, label, count, color in [
+    ('💼', 'Experiences', exp_count, 'purple'),
+    ('🚀', 'Projects', proj_count, 'cyan'),
+    ('💬', 'Messages', msg_count, 'green'),
+    ('👥', 'References', ref_count, 'pink'),
+    ] %}
+    <div class="glass-card rounded-2xl p-6 hover:scale-105 transition-all duration-300">
+        <div class="text-3xl mb-3">{{ icon }}</div>
+        <p class="text-3xl font-black gradient-text">{{ count }}</p>
+        <p class="text-gray-400 text-sm mt-1">{{ label }}</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Quick Actions -->
+<div class="grid md:grid-cols-2 gap-6 mb-8">
+    <div class="glass-card rounded-2xl p-6">
+        <h3 class="font-bold mb-4 gradient-text">Quick Actions</h3>
+        <div class="grid grid-cols-2 gap-3">
+            {% for label, url, icon in [
+            ('Add Experience', url_for('admin_experience_add'), '💼'),
+            ('Add Project', url_for('admin_projects_add'), '🚀'),
+            ('Add Reference', url_for('admin_references_add'), '👤'),
+            ('View Messages', url_for('admin_messages'), '💬'),
+            ] %}
+            <a href="{{ url }}"
+                class="flex items-center gap-2 px-4 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-sm font-medium transition-all hover:scale-[1.02]">
+                <span>{{ icon }}</span> {{ label }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Recent Messages -->
+    <div class="glass-card rounded-2xl p-6">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="font-bold gradient-text">Recent Messages</h3>
+            <a href="{{ url_for('admin_messages') }}" class="text-xs text-purple-400 hover:underline">View all</a>
+        </div>
+        {% if recent_msgs %}
+        <div class="space-y-3">
+            {% for msg in recent_msgs %}
+            <div class="flex items-start gap-3 p-3 rounded-xl bg-white/5">
+                <div
+                    class="w-8 h-8 rounded-full bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center text-xs font-bold flex-shrink-0">
+                    {{ msg.name[0].upper() }}
+                </div>
+                <div class="min-w-0">
+                    <p class="text-sm font-medium text-white truncate">{{ msg.name }}</p>
+                    <p class="text-xs text-gray-400 truncate">{{ msg.message[:60] }}{% if msg.message|length > 60
+                        %}...{% endif %}</p>
+                    <p class="text-xs text-gray-600 mt-1">{{ msg.created_at.strftime('%b %d, %Y') }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-gray-500 text-sm text-center py-8">No messages yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

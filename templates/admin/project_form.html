@@ -1,0 +1,78 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}{{ action }} Project{% endblock %}
+{% block admin_title_bar %}{{ action }} Project{% endblock %}
+
+{% block admin_content %}
+<div class="max-w-2xl">
+    <a href="{{ url_for('admin_projects') }}"
+        class="text-gray-400 hover:text-white text-sm mb-6 inline-flex items-center gap-2 transition-colors">
+        ← Back to Projects
+    </a>
+
+    <div class="glass-card rounded-2xl p-8 mt-4">
+        <form method="POST" class="space-y-5">
+            <div class="form-group">
+                <label class="form-label">Project Title</label>
+                <input type="text" name="title" required value="{{ proj.title if proj else '' }}"
+                    placeholder="e.g. Portfolio Website" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" required rows="4" placeholder="Describe the project..."
+                    class="form-input resize-none">{{ proj.description if proj else '' }}</textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">GitHub Link <span class="text-gray-500">(optional)</span></label>
+                <input type="url" name="github_link" value="{{ proj.github_link if proj else '' }}"
+                    placeholder="https://github.com/username/repo" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Live Demo Link <span class="text-gray-500">(optional)</span></label>
+                <input type="url" name="live_link" value="{{ proj.live_link if proj else '' }}"
+                    placeholder="https://myproject.vercel.app" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Image URL <span class="text-gray-500">(optional)</span></label>
+                <input type="url" name="image" value="{{ proj.image if proj else '' }}"
+                    placeholder="https://example.com/image.png" class="form-input" id="image-url-input">
+            </div>
+            <!-- Image preview -->
+            <div id="image-preview-wrap" class="hidden rounded-xl overflow-hidden h-40">
+                <img id="image-preview" src="" alt="Preview" class="w-full h-full object-cover">
+            </div>
+
+            <div class="flex gap-3">
+                <button type="submit"
+                    class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold hover:shadow-lg hover:scale-[1.02] transition-all">
+                    {{ action }} Project
+                </button>
+                <a href="{{ url_for('admin_projects') }}"
+                    class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-gray-300 font-medium transition-all">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const imgInput = document.getElementById('image-url-input');
+    const preview = document.getElementById('image-preview');
+    const previewWrap = document.getElementById('image-preview-wrap');
+
+    function updatePreview() {
+        const url = imgInput.value.trim();
+        if (url) {
+            preview.src = url;
+            previewWrap.classList.remove('hidden');
+        } else {
+            previewWrap.classList.add('hidden');
+        }
+    }
+
+    imgInput.addEventListener('input', updatePreview);
+
+    // Show on load if editing
+    if (imgInput.value) updatePreview();
+</script>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}References{% endblock %}
+{% block admin_title_bar %}Reference Contacts{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-6">
+    <p class="text-gray-400 text-sm">{{ refs|length }} contacts</p>
+    <a href="{{ url_for('admin_references_add') }}"
+        class="px-5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-sm font-semibold hover:shadow-lg hover:scale-105 transition-all">
+        + Add Reference
+    </a>
+</div>
+
+{% if refs %}
+<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for ref in refs %}
+    <div class="glass-card rounded-2xl p-6 hover:scale-[1.02] transition-all duration-300">
+        <div class="flex items-center gap-3 mb-4">
+            <div
+                class="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-cyan-500 flex items-center justify-center font-bold text-lg flex-shrink-0">
+                {{ ref.name[0].upper() }}
+            </div>
+            <div>
+                <h3 class="font-bold text-white">{{ ref.name }}</h3>
+                <p class="text-xs text-gray-400">Reference Contact</p>
+            </div>
+        </div>
+        <div class="space-y-2 text-sm">
+            <div class="flex items-center gap-2 text-gray-300">
+                <span class="text-gray-500">📧</span>
+                <span class="truncate">{{ ref.email }}</span>
+            </div>
+            <div class="flex items-center gap-2 text-gray-300">
+                <span class="text-gray-500">📞</span>
+                {{ ref.phone }}
+            </div>
+        </div>
+        <div class="flex gap-2 mt-4">
+            <a href="{{ url_for('admin_references_edit', ref_id=ref.id) }}"
+                class="flex-1 text-center px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium transition-all">✏️
+                Edit</a>
+            <form method="POST" action="{{ url_for('admin_references_delete', ref_id=ref.id) }}"
+                onsubmit="return confirm('Delete this reference?')">
+                <button type="submit"
+                    class="px-3 py-2 rounded-lg bg-red-500/20 hover:bg-red-500/40 text-red-400 text-xs font-medium transition-all">
+                    🗑️ Delete
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-20 glass-card rounded-2xl">
+    <div class="text-5xl mb-4">👥</div>
+    <p class="text-gray-400">No reference contacts added yet.</p>
+    <a href="{{ url_for('admin_references_add') }}"
+        class="mt-4 inline-block text-purple-400 hover:underline text-sm">Add reference contact →</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% block admin_title %}{{ action }} Experience{% endblock %}
+{% block admin_title_bar %}{{ action }} Experience{% endblock %}
+
+{% block admin_content %}
+<div class="max-w-2xl">
+    <a href="{{ url_for('admin_experience') }}"
+        class="text-gray-400 hover:text-white text-sm mb-6 inline-flex items-center gap-2 transition-colors">
+        ← Back to Experience
+    </a>
+
+    <div class="glass-card rounded-2xl p-8 mt-4">
+        <form method="POST" class="space-y-5">
+            <div class="form-group">
+                <label class="form-label">Job Title</label>
+                <input type="text" name="title" required value="{{ exp.title if exp else '' }}"
+                    placeholder="e.g. Senior Web Developer" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Company</label>
+                <input type="text" name="company" required value="{{ exp.company if exp else '' }}"
+                    placeholder="e.g. Tech Corp Ltd." class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Duration</label>
+                <input type="text" name="duration" required value="{{ exp.duration if exp else '' }}"
+                    placeholder="e.g. Jan 2022 – Present" class="form-input">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea name="description" required rows="5" placeholder="Describe your role and achievements..."
+                    class="form-input resize-none">{{ exp.description if exp else '' }}</textarea>
+            </div>
+            <div class="flex gap-3">
+                <button type="submit"
+                    class="px-6 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold hover:shadow-lg hover:scale-[1.02] transition-all">
+                    {{ action }} Experience
+                </button>
+                <a href="{{ url_for('admin_experience') }}"
+                    class="px-6 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-gray-300 font-medium transition-all">
+                    Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

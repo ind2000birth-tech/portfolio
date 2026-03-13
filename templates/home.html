@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative min-h-screen flex items-center justify-center text-center px-4 overflow-hidden">
+
+    <div class="relative z-10 flex flex-col items-center gap-8">
+
+        <!-- RGB Glowing Profile Circle -->
+        <div class="relative group">
+            <div class="rgb-ring w-48 h-48 md:w-56 md:h-56 rounded-full p-1">
+                <div class="w-full h-full rounded-full bg-gray-900 flex items-center justify-center overflow-hidden">
+                    <img src="{{ url_for('static', filename='images/profile.png') }}" alt="Profile Photo"
+                        class="w-full h-full object-cover rounded-full"
+                        onerror="this.style.display='none'; document.getElementById('profile-fallback').style.display='flex';">
+                    <div id="profile-fallback"
+                        class="hidden w-full h-full rounded-full bg-gradient-to-br from-purple-600 to-cyan-600 items-center justify-center text-6xl font-black text-white">
+                        D
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Name -->
+        <div class="space-y-2">
+            <h1 class="text-5xl md:text-7xl font-black tracking-tight">
+                <span
+                    class="bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent animate-gradient">
+                    Developer
+                </span>
+            </h1>
+            <p class="text-2xl md:text-3xl font-light text-gray-400">Portfolio</p>
+        </div>
+
+        <!-- Animated Role Titles -->
+        <div class="h-12 flex items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-2 h-2 rounded-full bg-green-400 blink-dot"></div>
+                <p id="role-title" class="text-xl md:text-2xl font-semibold text-gray-200 transition-all duration-500">
+                </p>
+            </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-wrap justify-center gap-4 mt-4">
+            <a href="{{ url_for('projects') }}"
+                class="px-8 py-3 rounded-full bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold hover:shadow-lg hover:shadow-purple-500/30 hover:scale-105 transition-all duration-300">
+                View Projects
+            </a>
+            <a href="{{ url_for('contact') }}"
+                class="px-8 py-3 rounded-full border border-white/20 glass text-white font-semibold hover:border-purple-400 hover:shadow-lg hover:shadow-purple-500/20 hover:scale-105 transition-all duration-300">
+                Contact Me
+            </a>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
+            <span class="text-xs text-gray-500">Scroll down</span>
+            <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Stats Section -->
+<section class="relative z-10 py-20 px-4">
+    <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
+        {% for stat in [('5+', 'Years Experience'), ('20+', 'Projects Done'), ('15+', 'Happy Clients'), ('3', 'Core
+        Skills')] %}
+        <div
+            class="glass-card rounded-2xl p-6 text-center group hover:scale-105 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20">
+            <p class="text-4xl font-black bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">{{
+                stat[0] }}</p>
+            <p class="text-gray-400 text-sm mt-2">{{ stat[1] }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const roles = ['Mechanical Engineering', 'Website Design', 'Machine Operator'];
+    let roleIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+    const el = document.getElementById('role-title');
+
+    function typeRole() {
+        const current = roles[roleIdx];
+        if (!deleting) {
+            el.textContent = current.substring(0, charIdx + 1);
+            charIdx++;
+            if (charIdx === current.length) {
+                deleting = true;
+                setTimeout(typeRole, 1800);
+                return;
+            }
+        } else {
+            el.textContent = current.substring(0, charIdx - 1);
+            charIdx--;
+            if (charIdx === 0) {
+                deleting = false;
+                roleIdx = (roleIdx + 1) % roles.length;
+            }
+        }
+        setTimeout(typeRole, deleting ? 60 : 100);
+    }
+
+    typeRole();
+</script>
+{% endblock %}
