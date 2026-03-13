@@ -11,7 +11,7 @@
         <div class="relative group">
             <div class="rgb-ring w-48 h-48 md:w-56 md:h-56 rounded-full p-1">
                 <div class="w-full h-full rounded-full bg-gray-900 flex items-center justify-center overflow-hidden">
-                    <img src="{{ url_for('static', filename='images/profile.png') }}" alt="Profile Photo"
+                    <img src="{{ url_for('static', filename='images/profile.jpg') }}" alt="Profile Photo"
                         class="w-full h-full object-cover rounded-full"
                         onerror="this.style.display='none'; document.getElementById('profile-fallback').style.display='flex';">
                     <div id="profile-fallback"
@@ -27,10 +27,10 @@
             <h1 class="text-5xl md:text-7xl font-black tracking-tight">
                 <span
                     class="bg-gradient-to-r from-purple-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent animate-gradient">
-                    Developer
+                    Kathish Sudhakar K
                 </span>
             </h1>
-            <p class="text-2xl md:text-3xl font-light text-gray-400">Portfolio</p>
+            <p class="text-2xl md:text-3xl font-light text-gray-400">B.E (Mechanical Engineering)</p>
         </div>
 
         <!-- Animated Role Titles -->
@@ -67,7 +67,7 @@
 <!-- Quick Stats Section -->
 <section class="relative z-10 py-20 px-4">
     <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-        {% for stat in [('5+', 'Years Experience'), ('20+', 'Projects Done'), ('15+', 'Happy Clients'), ('3', 'Core
+        {% for stat in [('3+', 'Years Experience'), ('20+', 'Projects Done'), ('15+', 'Happy Clients'), ('3', 'Core
         Skills')] %}
         <div
             class="glass-card rounded-2xl p-6 text-center group hover:scale-105 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/20">
